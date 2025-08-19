@@ -437,5 +437,46 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
     w.WriteHeader(http.StatusNoContent)
 }
 ```
+### 4. 程序入口(main.go)
+注册路由，启动 HTTP 服务
+```go
+package main
 
+import (
+    "log"
+    "net/http"
+    "github.com/yourname/todo-api/handler"
+    "github.com/yourname/todo-api/store"
+)
 
+func main() {
+    // 初始化存储和处理器
+    memStore := store.NewMemoryStore()
+    todoHandler := handler.NewTodoHandler(memStore)
+
+    // 注册路由
+    mux := http.NewServeMux()
+    mux.HandleFunc("POST /todos", todoHandler.CreateTodo)
+    mux.HandleFunc("GET /todos", todoHandler.ListTodos)
+    mux.HandleFunc("GET /todos/{id}", todoHandler.GetTodo)
+    mux.HandleFunc("PUT /todos/{id}", todoHandler.UpdateTodo)
+    mux.HandleFunc("DELETE /todos/{id}", todoHandler.DeleteTodo)
+
+    // 启动服务
+    log.Println("服务启动在 :8080 端口")
+    log.Fatal(http.ListenAndServe(":8080", mux))
+}
+```
+### 5. 运行测试
+`go test ./store -v  # 运行store包的测试`
+```shell
+# 直接运行
+go run main.go
+
+# 用curl测试接口（或Postman）
+# 新增Todo
+curl -X POST -H "Content-Type: application/json" -d '{"title":"学习Go项目开发","done":false}' http://localhost:8080/todos
+
+# 查询所有Todo
+curl http://localhost:8080/todos
+```
